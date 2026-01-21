@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dhinesh Kannan | Abyss Achievements</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;600;800&family=VT323&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #05040a;
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.72);
+
+      /* desert / sand */
+      --bg: #0a0704; /* dark desert night */
+--sand: rgba(255, 198, 120, 0.22);
+--sand2: rgba(255, 228, 170, 0.14);
+
+
+      /* void + danger */
+      --void: rgba(0,0,0,0.82);
+      --storm: rgba(25, 15, 35, 0.55);
+      --danger: rgba(255, 60, 60, 0.55);
+
+      --panel: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.12);
+      --shadow: 0 18px 70px rgba(0,0,0,0.78);
+      --radius: 20px;
+    }
+
+    *{ box-sizing: border-box; }
+    html, body{ height: 100%; }
+
+    body{
+      margin: 0;
+      font-family: Rubik, system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 25% 15%, var(--sand), transparent 60%),
+        radial-gradient(1000px 700px at 75% 35%, rgba(60, 30, 90, 0.18), transparent 65%),
+        radial-gradient(900px 600px at 50% 92%, var(--sand2), transparent 70%),
+        radial-gradient(1200px 800px at 50% 50%, rgba(0,0,0,0.72), transparent 70%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+    .sandWind{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 220, 160, 0.10),
+      rgba(255, 220, 160, 0.10) 1px,
+      transparent 1px,
+      transparent 14px
+    );
+  mix-blend-mode: screen;
+  filter: blur(0.3px);
+  animation: windMove 7s linear infinite;
+}
+
+@keyframes windMove{
+  0%{ transform: translateX(-40px); }
+  100%{ transform: translateX(40px); }
+}
+
+
+    /* cinematic scanlines */
+    body::before{
+      content:"";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.03),
+        rgba(255,255,255,0.03) 1px,
+        transparent 2px,
+        transparent 7px
+      );
+      mix-blend-mode: overlay;
+      opacity: 0.18;
+      z-index: 0;
+    }
+
+    /* sand haze layer */
+    body::after{
+      content:"";
+      position: fixed;
+      inset: -25%;
+      pointer-events: none;
+      background:
+        radial-gradient(900px 600px at 20% 50%, rgba(255, 220, 160, 0.12), transparent 70%),
+        radial-gradient(900px 600px at 80% 40%, rgba(215, 180, 120, 0.10), transparent 70%),
+        radial-gradient(700px 500px at 55% 60%, rgba(0,0,0,0.72), transparent 75%);
+      filter: blur(10px);
+      opacity: 0.65;
+      animation: hazeMove 10s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    @keyframes hazeMove{
+      0%,100%{ transform: translate(0px, 0px); }
+      50%{ transform: translate(-18px, -10px); }
+    }
+
+    canvas#abyssDust{
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.95;
+    }
+
+    .wrap{
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .titleBlock{
+      display:flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .title{
+      margin: 0;
+      font-size: 32px;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+    }
+
+    /* slight glitch but calmer */
+    .glitch{
+      position: relative;
+      display: inline-block;
+      text-shadow: 0 0 16px rgba(255, 220, 160, 0.12);
+    }
+    .glitch::before,
+    .glitch::after{
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      opacity: 0.85;
+      pointer-events: none;
+      overflow: hidden;
+      clip-path: inset(0 0 0 0);
+    }
+    .glitch::before{
+      transform: translate(1px, 0);
+      color: rgba(255, 200, 120, 0.65);
+      animation: g1 2.8s infinite linear alternate-reverse;
+    }
+    .glitch::after{
+      transform: translate(-1px, 0);
+      color: rgba(255, 60, 60, 0.45);
+      animation: g2 3.4s infinite linear alternate-reverse;
+    }
+
+    @keyframes g1{
+      0%{ clip-path: inset(0 0 85% 0); }
+      25%{ clip-path: inset(35% 0 35% 0); }
+      50%{ clip-path: inset(78% 0 5% 0); }
+      75%{ clip-path: inset(18% 0 65% 0); }
+      100%{ clip-path: inset(70% 0 12% 0); }
+    }
+    @keyframes g2{
+      0%{ clip-path: inset(80% 0 5% 0); }
+      30%{ clip-path: inset(12% 0 70% 0); }
+      60%{ clip-path: inset(60% 0 15% 0); }
+      100%{ clip-path: inset(35% 0 45% 0); }
+    }
+
+    .sub{
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 78ch;
+    }
+
+    .tagline{
+      font-family: VT323, monospace;
+      font-size: 20px;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.82);
+    }
+
+    .btn{
+      border: 1px solid rgba(255, 220, 160, 0.18);
+      background: rgba(0,0,0,0.55);
+      color: rgba(255,255,255,0.92);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .btn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(255, 220, 160, 0.35);
+      box-shadow: 0 0 26px rgba(255, 220, 160, 0.12), 0 10px 35px rgba(0,0,0,0.55);
+    }
+
+    /* Mind-Flayer-ish shadow watermark (abstract tentacles) */
+    .mindShadow{
+      position: fixed;
+      left: -120px;
+      bottom: -120px;
+      width: 520px;
+      height: 520px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.12;
+      filter: blur(0.3px);
+      animation: shadowBreathe 5.5s ease-in-out infinite;
+    }
+
+    @keyframes shadowBreathe{
+      0%,100%{ transform: rotate(-8deg) scale(1); opacity: 0.10; }
+      50%{ transform: rotate(-6deg) scale(1.03); opacity: 0.15; }
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .card{
+      grid-column: span 12;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255, 220, 160, 0.14);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* sand-storm texture */
+    .card::before{
+      content:"";
+      position:absolute;
+      inset: 0;
+      background:
+        radial-gradient(700px 260px at 15% 20%, rgba(255, 220, 160, 0.10), transparent 60%),
+        radial-gradient(700px 260px at 90% 25%, rgba(255, 60, 60, 0.08), transparent 70%),
+        repeating-linear-gradient(
+          115deg,
+          rgba(255,255,255,0.05),
+          rgba(255,255,255,0.05) 1px,
+          transparent 1px,
+          transparent 10px
+        );
+      opacity: 0.75;
+      pointer-events:none;
+      z-index: 0;
+    }
+
+    .cardInner{
+      position: relative;
+      z-index: 1;
+      display:grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 14px;
+      padding: 14px;
+      align-items: center;
+    }
+
+    .achImg{
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 0 26px rgba(255, 220, 160, 0.10);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .ach3Fix{
+  object-position: center 20%;
+}
+
+
+    .card:hover .achImg{
+      transform: scale(1.01);
+      box-shadow: 0 0 30px rgba(255, 220, 160, 0.16), 0 25px 70px rgba(0,0,0,0.75);
+    }
+
+    .achTitle{
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+
+    .achDesc{
+      margin: 0;
+      color: rgba(255,255,255,0.72);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .pillRow{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pill{
+      font-family: VT323, monospace;
+      font-size: 16px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 220, 160, 0.18);
+      background: rgba(255, 220, 160, 0.08);
+      color: rgba(255,255,255,0.86);
+      letter-spacing: 1px;
+    }
+    /* 🕷️ Corner Web Shadows */
+.webCorners{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background:
+    radial-gradient(320px 220px at 0% 0%, rgba(0,0,0,0.65), transparent 70%),
+    radial-gradient(320px 220px at 100% 0%, rgba(0,0,0,0.65), transparent 70%),
+    radial-gradient(320px 220px at 0% 100%, rgba(0,0,0,0.65), transparent 70%),
+    radial-gradient(320px 220px at 100% 100%, rgba(0,0,0,0.65), transparent 70%);
+  filter: blur(0.6px);
+}
+
+/* 🕷️ Spider Crawl Layer */
+.spiderLayer{
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 220px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.9;
+}
+
+.spider{
+  position: absolute;
+  bottom: 12px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.78);
+  box-shadow: 0 0 12px rgba(0,0,0,0.55);
+  animation: crawl 9s linear infinite;
+}
+
+.spider::before,
+.spider::after{
+  content:"";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 1px;
+  background: rgba(0,0,0,0.65);
+  transform-origin: center;
+}
+
+.spider::before{
+  transform: translate(-50%, -50%) rotate(25deg);
+}
+.spider::after{
+  transform: translate(-50%, -50%) rotate(-25deg);
+}
+
+@keyframes crawl{
+  0%{
+    transform: translateX(-40px) translateY(0px) scale(0.9);
+    opacity: 0;
+  }
+  10%{ opacity: 1; }
+  50%{
+    transform: translateX(55vw) translateY(-18px) scale(1);
+    opacity: 1;
+  }
+  90%{ opacity: 1; }
+  100%{
+    transform: translateX(110vw) translateY(0px) scale(0.85);
+    opacity: 0;
+  }
+}
+
+
+    footer{
+      margin-top: 22px;
+      text-align:center;
+      color: rgba(255,255,255,0.55);
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px){
+      header{ flex-direction: column; align-items: flex-start; }
+      .cardInner{ grid-template-columns: 1fr; }
+      .achImg{ height: 220px; }
+      .title{ font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="abyssDust"></canvas>
+  <div class="webCorners"></div>
+
+<div class="spiderLayer" id="spiderLayer">
+  <div class="spider" style="left: 5%; animation-duration: 10s; animation-delay: 0s;"></div>
+  <div class="spider" style="left: 20%; animation-duration: 12s; animation-delay: 1s;"></div>
+  <div class="spider" style="left: 40%; animation-duration: 9s; animation-delay: 2s;"></div>
+  <div class="spider" style="left: 60%; animation-duration: 11s; animation-delay: 0.5s;"></div>
+  <div class="spider" style="left: 80%; animation-duration: 13s; animation-delay: 1.8s;"></div>
+</div>
+
+  <div class="sandWind"></div>
+
+
+  <!-- Abstract shadow -->
+  <svg class="mindShadow" viewBox="0 0 300 300" aria-hidden="true">
+    <path d="M150 40
+             C120 55, 105 85, 110 115
+             C85 120, 60 150, 70 185
+             C80 220, 120 235, 145 220
+             C155 240, 185 255, 210 235
+             C245 210, 240 165, 215 150
+             C225 120, 205 70, 175 55
+             C165 50, 160 55, 150 40 Z"
+          fill="rgba(0,0,0,0.85)"/>
+    <path d="M95 185 C70 210, 65 250, 85 270" stroke="rgba(0,0,0,0.85)" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M210 175 C250 195, 255 240, 235 270" stroke="rgba(0,0,0,0.85)" stroke-width="18" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <div class="wrap">
+    <header>
+      <div class="titleBlock">
+        <h1 class="title">
+          <span class="glitch" data-text="The Abyss — Achievements Vault">
+            The Abyss — Achievements Vault
+          </span>
+        </h1>
+        <p class="sub">
+          The desert is silent. The air is heavy.  
+          These are the milestones Dhinesh Kannan collected while walking through the storm.
+        </p>
+        <div class="tagline">>> void_sandstorm.log active</div>
+      </div>
+
+      <button class="btn" onclick="window.location.href='index.html'">⬅ Return to Mr.D's Lab</button>
+    </header>
+
+    <section class="grid">
+
+      <div class="card">
+        <div class="cardInner">
+          <img src="rbi.png.png" class="achImg" alt="RBI@90 Quiz Qualifier" />
+          <div>
+            <h2 class="achTitle">🏦 State-Level RBI@90 Quiz Qualifier</h2>
+            <p class="achDesc">
+              Qualified for the RBI@90 quiz at the state level and was honored with goodies and warm compliments during the event.
+            </p>
+            <div class="pillRow">
+              <span class="pill">RBI@90</span>
+              <span class="pill">State Level</span>
+              <span class="pill">Qualifier</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardInner">
+          <img src="skill india.png.jpeg" class="achImg" alt="Skill India AI Data Engineer NSQF Level 6" />
+          <div>
+            <h2 class="achTitle">🎓 Skill India — AI Data Engineer (NSQF Level 6)</h2>
+            <p class="achDesc">
+              Cleared Skill India’s AI Data Engineer Certification (NSQF Level 6) and was honored by our college directors for completing this national-level program.
+            </p>
+            <div class="pillRow">
+              <span class="pill">AI Data Engineer</span>
+              <span class="pill">NSQF 6</span>
+              <span class="pill">National Level</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardInner">
+          <img src="nptel.png.jpeg" class="achImg ach3Fix" alt="NPTEL IoT Silver" />
+
+          <div>
+            <h2 class="achTitle">🥈 Silver in NPTEL — IoT</h2>
+            <p class="achDesc">
+              Secured Silver in NPTEL IoT — a proud moment celebrated with the principal.
+            </p>
+            <div class="pillRow">
+              <span class="pill">NPTEL</span>
+              <span class="pill">IoT</span>
+              <span class="pill">Silver</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <footer>
+      “The storm didn’t stop me. It trained me.” 🏜️⚡
+    </footer>
+  </div>
+
+  <script>
+    // Desert void dust particles
+    const canvas = document.getElementById("abyssDust");
+    const ctx = canvas.getContext("2d");
+    let w, h;
+
+    function resize(){
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const particles = Array.from({length: 280}, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 2.0 + 0.3,
+      vx: (Math.random() * 0.55) + 0.15,
+      vy: (Math.random() - 0.5) * 0.18,
+
+      a: Math.random() * 0.45 + 0.10
+    }));
+
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+
+      for(const p of particles){
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if(p.x > w + 20) p.x = -20;
+        if(p.y < -20) p.y = h + 20;
+        if(p.y > h + 20) p.y = -20;
+
+        ctx.globalAlpha = p.a;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 220, 160, 0.85)";
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+    draw();
+    
+  </script>
+
+</body>
+</html>
